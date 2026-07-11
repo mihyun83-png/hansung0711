@@ -1,0 +1,1236 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>오늘의 나침반</title>
+    <style>
+        /* CSS Reset & Variable */
+        :root {
+            --bg-color: #07152E;
+            --card-bg: #FFF8E8;
+            --gold: #C9A45C;
+            --purple: #3C275B;
+            --burgundy: #641F3B;
+            --text-main: #F4E7C5;
+            --text-card: #2F2940;
+            --font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Malgun Gothic", sans-serif;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            background-image: 
+                radial-gradient(circle at 20% 30%, rgba(201, 164, 92, 0.06) 0%, transparent 40%),
+                radial-gradient(circle at 80% 70%, rgba(60, 39, 91, 0.12) 0%, transparent 50%);
+            color: var(--text-main);
+            font-family: var(--font-family);
+            line-height: 1.6;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            min-height: 100vh;
+            padding: 16px 12px; /* Responsive paddings */
+            overflow-x: hidden; /* Avoid horizontal scrolls */
+        }
+
+        /* Container & Grid Setup */
+        .app-container {
+            width: 100%;
+            max-width: 520px; /* Desktop max width limited between 480px-560px */
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        /* Top Header Decor */
+        .decor-header {
+            text-align: center;
+            margin-top: 10px;
+            margin-bottom: 25px;
+        }
+        .decor-stars {
+            font-size: 1.4rem;
+            color: var(--gold);
+            letter-spacing: 5px;
+            margin-bottom: 5px;
+            text-shadow: 0 0 8px rgba(201, 164, 92, 0.5);
+        }
+        .service-name {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--gold);
+            letter-spacing: 1px;
+            text-shadow: 0 0 10px rgba(201, 164, 92, 0.3);
+            margin-bottom: 8px;
+            outline: none;
+        }
+        .service-desc {
+            font-size: 0.9rem;
+            color: var(--text-main);
+            opacity: 0.8;
+        }
+
+        /* Card Frame System */
+        .card {
+            background-color: var(--card-bg);
+            color: var(--text-card);
+            border-radius: 12px;
+            padding: 20px;
+            width: 100%;
+            border: 1px solid var(--gold);
+            outline: 2px solid transparent;
+            /* Balanced double borders & soft shadow */
+            box-shadow: 
+                0 0 0 3px var(--bg-color), 
+                0 0 0 4px var(--gold),
+                0 6px 16px rgba(0, 0, 0, 0.35);
+            margin-bottom: 20px;
+            position: relative;
+        }
+
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 4px;
+            left: 4px;
+            right: 4px;
+            bottom: 4px;
+            border: 1px solid rgba(201, 164, 92, 0.3);
+            border-radius: 8px;
+            pointer-events: none;
+        }
+
+        /* Form Controls */
+        .form-group {
+            margin-bottom: 20px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .form-label {
+            font-size: 0.95rem;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: var(--text-card);
+        }
+
+        .input-date {
+            width: 100%;
+            height: 48px; /* Touch target minimum > 44px */
+            padding: 0 16px;
+            border-radius: 8px;
+            border: 1px solid rgba(60, 39, 91, 0.3);
+            background-color: #FFF;
+            color: var(--text-card);
+            font-family: var(--font-family);
+            font-size: 1rem;
+            outline: none;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        .input-date:focus-visible {
+            border-color: var(--purple);
+            outline: 3px solid var(--gold) !important;
+            outline-offset: 2px;
+        }
+
+        /* Error Message Area */
+        .error-message {
+            color: var(--burgundy);
+            font-size: 0.85rem;
+            font-weight: bold;
+            margin-top: -12px;
+            margin-bottom: 16px;
+            min-height: 20px;
+            display: flex;
+            align-items: center;
+        }
+
+        /* Action Buttons */
+        .btn-primary {
+            width: 100%;
+            height: 52px; /* Touch target minimum > 44px */
+            background-color: var(--purple);
+            color: #FFF;
+            border: 1px solid var(--gold);
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background-color 0.2s, transform 0.1s, box-shadow 0.2s;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .btn-primary:hover {
+            background-color: #503478;
+        }
+
+        .btn-primary:active {
+            transform: scale(0.98);
+        }
+
+        .btn-primary:focus-visible {
+            outline: 3px solid var(--gold) !important;
+            outline-offset: 2px;
+        }
+
+        .btn-primary:disabled {
+            background-color: #6C757D;
+            color: #CED4DA;
+            border-color: #ADB5BD;
+            cursor: not-allowed;
+            box-shadow: none;
+        }
+
+        /* Info text at the bottom */
+        .info-footer {
+            text-align: center;
+            font-size: 0.75rem;
+            color: var(--text-main);
+            opacity: 0.6;
+            line-height: 1.6;
+            margin-top: 10px;
+            margin-bottom: 30px;
+            width: 100%;
+        }
+
+        /* Screen Sections Configuration */
+        .app-section {
+            width: 100%;
+            display: none;
+        }
+
+        .app-section.active {
+            display: block;
+        }
+
+        /* Decorative Icons */
+        .decor-icon-wrapper {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 24px;
+        }
+        .decor-icon {
+            font-size: 3rem;
+            color: var(--purple);
+            text-shadow: 0 0 10px rgba(60, 39, 91, 0.1);
+        }
+
+        /* 2. Test Section Style Elements */
+        .progress-container {
+            width: 100%;
+            background-color: rgba(60, 39, 91, 0.15);
+            border-radius: 10px;
+            height: 10px;
+            margin-bottom: 24px;
+            overflow: hidden;
+            border: 1px solid rgba(201, 164, 92, 0.2);
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, var(--purple) 0%, var(--gold) 100%);
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        .progress-text {
+            font-size: 0.9rem;
+            font-weight: 700;
+            color: var(--purple);
+            text-align: right;
+            margin-bottom: 8px;
+        }
+
+        .question-card {
+            background-color: var(--card-bg);
+            border: 1px solid var(--gold);
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 20px;
+            text-align: center;
+            box-shadow: inset 0 0 10px rgba(201, 164, 92, 0.1);
+            position: relative;
+        }
+
+        .question-card::after {
+            content: '';
+            position: absolute;
+            top: 2px;
+            left: 2px;
+            right: 2px;
+            bottom: 2px;
+            border: 1px dashed rgba(201, 164, 92, 0.4);
+            border-radius: 6px;
+            pointer-events: none;
+        }
+
+        .question-title {
+            font-size: 1.15rem;
+            font-weight: 700;
+            color: var(--text-card);
+            line-height: 1.5;
+            outline: none;
+        }
+
+        /* Test Option Cards */
+        .option-card {
+            background-color: #FFF;
+            border: 2px solid rgba(201, 164, 92, 0.3);
+            border-radius: 8px;
+            padding: 16px;
+            margin-bottom: 16px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            justify-content: flex-start;
+            min-height: 52px; /* Touch target minimum > 44px */
+            outline: none;
+        }
+
+        .option-card:hover {
+            border-color: var(--purple);
+            background-color: rgba(60, 39, 91, 0.02);
+        }
+
+        .option-card:focus-visible {
+            outline: 3px solid var(--gold) !important;
+            outline-offset: 2px;
+        }
+
+        /* Selected Option Style: Burgundy background, Gold Border */
+        .option-card.selected {
+            background-color: var(--burgundy);
+            border-color: var(--gold);
+            outline: 2px solid var(--gold);
+        }
+
+        .option-card.selected .option-text,
+        .option-card.selected .option-prefix {
+            color: var(--text-main);
+        }
+
+        .option-prefix {
+            font-weight: 800;
+            color: var(--gold);
+            margin-right: 12px;
+            font-size: 1.1rem;
+            transition: color 0.2s;
+        }
+
+        .option-text {
+            color: var(--text-card);
+            font-size: 0.95rem;
+            font-weight: 600;
+            transition: color 0.2s;
+        }
+
+        /* Navigation Buttons Row */
+        .nav-buttons-row {
+            display: flex;
+            gap: 12px;
+            margin-top: 24px;
+        }
+
+        .btn-secondary {
+            flex: 1;
+            height: 52px; /* Touch target minimum > 44px */
+            background-color: transparent;
+            color: var(--purple);
+            border: 1px solid var(--purple);
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .btn-secondary:hover:not(:disabled) {
+            background-color: rgba(60, 39, 91, 0.05);
+        }
+
+        .btn-secondary:focus-visible {
+            outline: 3px solid var(--gold) !important;
+            outline-offset: 2px;
+        }
+
+        .btn-secondary:disabled {
+            border-color: #CED4DA;
+            color: #ADB5BD;
+            cursor: not-allowed;
+        }
+
+        .btn-secondary:active:not(:disabled) {
+            transform: scale(0.98);
+        }
+
+        .btn-nav-next {
+            flex: 2;
+        }
+
+        /* 3. Result Section Style Elements */
+        .result-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr); /* 2 columns for normal views */
+            gap: 12px;
+            margin-bottom: 20px;
+            width: 100%;
+        }
+
+        .result-subcard {
+            background-color: #FFF;
+            border: 1px solid var(--gold);
+            border-radius: 8px;
+            padding: 14px 12px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+        }
+
+        .result-subcard-title {
+            font-size: 0.75rem;
+            color: rgba(47, 41, 64, 0.6);
+            margin-bottom: 4px;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+
+        .result-subcard-value {
+            font-size: 1.05rem;
+            font-weight: 800;
+            color: var(--purple);
+            margin-bottom: 6px;
+        }
+
+        .result-subcard-desc {
+            font-size: 0.78rem;
+            color: var(--text-card);
+            line-height: 1.35;
+        }
+
+        /* Long Message Cards */
+        .result-longcard {
+            background-color: var(--card-bg);
+            border: 1px solid var(--gold);
+            border-radius: 8px;
+            padding: 16px;
+            margin-bottom: 16px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .result-longcard::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            width: 4px;
+            background-color: var(--gold);
+        }
+
+        .result-longcard-title {
+            font-size: 0.85rem;
+            font-weight: 800;
+            color: var(--purple);
+            margin-bottom: 6px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .result-longcard-content {
+            font-size: 0.9rem;
+            color: var(--text-card);
+            line-height: 1.5;
+        }
+
+        /* --- Responsive media queries --- */
+        @media (max-width: 380px) {
+            .result-grid {
+                grid-template-columns: 1fr; /* Fallback to 1 column to avoid cut-offs on small screens */
+                gap: 8px;
+            }
+            .result-subcard {
+                padding: 12px 10px;
+            }
+            .result-subcard-value {
+                font-size: 0.95rem;
+            }
+            .question-title {
+                font-size: 1.05rem;
+            }
+            .decor-header {
+                margin-bottom: 15px;
+            }
+        }
+
+        /* Prefers reduced motion overrides for accessible environments */
+        @media (prefers-reduced-motion: reduce) {
+            * {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+                scroll-behavior: auto !important;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Decor & Header -->
+        <header class="decor-header">
+            <div class="decor-stars" aria-hidden="true">✦ ☽ ☉ ✦</div>
+            <h1 class="service-name" id="app-title" tabindex="-1">오늘의 나침반</h1>
+            <p class="service-desc">숫자·별자리·타로로 살펴보는 오늘의 방향</p>
+        </header>
+
+        <!-- 1. Input Section -->
+        <section id="section-input" class="app-section active">
+            <div class="card">
+                <div class="decor-icon-wrapper" aria-hidden="true">
+                    <span class="decor-icon">🧭</span>
+                </div>
+                
+                <form id="form-input" onsubmit="event.preventDefault();">
+                    <div class="form-group">
+                        <label for="birthdate" class="form-label">생년월일</label>
+                        <input type="date" id="birthdate" class="input-date" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="targetdate" class="form-label">기준일</label>
+                        <input type="date" id="targetdate" class="input-date" required>
+                    </div>
+
+                    <!-- Error display area with role="alert" -->
+                    <div id="error-alert" class="error-message" role="alert" aria-live="assertive"></div>
+
+                    <button type="button" id="btn-start" class="btn-primary">
+                        오늘의 운세 시작하기
+                    </button>
+                </form>
+            </div>
+
+            <!-- Footer warning info -->
+            <footer class="info-footer">
+                이 결과는 오락과 자기성찰을 위한 상징적 해석이며,<br>
+                과학적 예측이나 심리검사를 대신하지 않습니다.
+            </footer>
+        </section>
+
+        <!-- 2. Test Section -->
+        <section id="section-test" class="app-section">
+            <div class="card">
+                <div class="progress-text" id="progress-text">1 / 4</div>
+                <div class="progress-container">
+                    <div class="progress-bar" id="progress-bar"></div>
+                </div>
+
+                <!-- Question in Tarot Card Style -->
+                <div class="question-card">
+                    <h2 class="question-title" id="question-title" tabindex="-1">질문 텍스트가 표시되는 곳</h2>
+                </div>
+
+                <div id="options-container" role="radiogroup" aria-label="선택지">
+                    <!-- Option cards injected by JS -->
+                </div>
+
+                <div class="nav-buttons-row">
+                    <button type="button" id="btn-prev" class="btn-secondary">이전</button>
+                    <button type="button" id="btn-next" class="btn-primary btn-nav-next" disabled>다음</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. Result Section -->
+        <section id="section-result" class="app-section">
+            <!-- Result Title Header -->
+            <div style="text-align: center; margin-bottom: 24px;">
+                <h2 id="res-title" tabindex="-1" style="color: var(--gold); font-size: 1.4rem; font-weight: 700; text-shadow: 0 0 5px rgba(201, 164, 92, 0.3); outline: none;">오늘의 나침반</h2>
+                <p style="color: var(--text-main); font-size: 0.9rem; opacity: 0.8; margin-top: 4px;">오늘의 통합 상징 해석</p>
+            </div>
+
+            <!-- Summary stats 2x2 grid -->
+            <div class="result-grid">
+                <div class="result-subcard">
+                    <div class="result-subcard-title"><span aria-hidden="true">🔢</span> 숫자 에너지</div>
+                    <div class="result-subcard-value" id="res-personal-day">-</div>
+                    <div class="result-subcard-desc" id="res-personal-day-desc">오늘의 숫자 기운</div>
+                </div>
+                <div class="result-subcard">
+                    <div class="result-subcard-title"><span aria-hidden="true">☀️</span> 태양별자리</div>
+                    <div class="result-subcard-value" id="res-sun-sign">-</div>
+                    <div class="result-subcard-desc" id="res-sun-sign-desc">별자리 기호 및 명칭</div>
+                </div>
+                <div class="result-subcard">
+                    <div class="result-subcard-title"><span aria-hidden="true">🔮</span> 타로 소울 카드</div>
+                    <div class="result-subcard-value" id="res-tarot-card">-</div>
+                    <div class="result-subcard-desc" id="res-tarot-card-desc">카드 번호와 카드명</div>
+                </div>
+                <div class="result-subcard">
+                    <div class="result-subcard-title"><span aria-hidden="true">🧩</span> 4문항 성향 코드</div>
+                    <div class="result-subcard-value" id="res-mbti-code">-</div>
+                    <div class="result-subcard-desc" id="res-mbti-desc">성향 코드 조각</div>
+                </div>
+            </div>
+
+            <!-- Detailed description text blocks -->
+            <div class="card" style="padding: 20px;">
+                <div class="result-longcard">
+                    <div class="result-longcard-title"><span aria-hidden="true">🧭</span> 오늘의 핵심 메시지</div>
+                    <div class="result-longcard-content" id="msg-core">-</div>
+                </div>
+
+                <div class="result-longcard">
+                    <div class="result-longcard-title"><span aria-hidden="true">💼</span> 일·학업 조언</div>
+                    <div class="result-longcard-content" id="msg-work">-</div>
+                </div>
+
+                <div class="result-longcard">
+                    <div class="result-longcard-title"><span aria-hidden="true">🤝</span> 관계 조언</div>
+                    <div class="result-longcard-content" id="msg-relationship">-</div>
+                </div>
+
+                <div class="result-longcard">
+                    <div class="result-longcard-title"><span aria-hidden="true">⚠️</span> 오늘의 주의점</div>
+                    <div class="result-longcard-content" id="msg-caution">-</div>
+                </div>
+
+                <div class="result-longcard">
+                    <div class="result-longcard-title"><span aria-hidden="true">📜</span> 장기 성향 한 줄 평 (인생경로수)</div>
+                    <div class="result-longcard-content" id="msg-path">-</div>
+                </div>
+
+                <!-- Lucky elements 1x2 subgrid -->
+                <div class="result-grid" style="grid-template-columns: 1fr 1fr; margin-bottom: 24px; gap: 12px;">
+                    <div class="result-subcard" style="padding: 12px 10px;">
+                        <div class="result-subcard-title" style="font-size: 0.72rem;"><span aria-hidden="true">🍀</span> 행운의 숫자</div>
+                        <div class="result-subcard-value" id="res-lucky-number" style="font-size: 1.25rem; color: var(--burgundy); margin: 4px 0 0 0;">-</div>
+                    </div>
+                    <div class="result-subcard" style="padding: 12px 10px;">
+                        <div class="result-subcard-title" style="font-size: 0.72rem;"><span aria-hidden="true">🎨</span> 행운의 색</div>
+                        <div class="result-subcard-value" id="res-lucky-color" style="font-size: 0.95rem; color: var(--burgundy); margin: 6px 0 0 0; font-weight: 800;">-</div>
+                    </div>
+                </div>
+
+                <!-- Action Button Row -->
+                <div style="display: flex; flex-direction: column; gap: 12px;">
+                    <button type="button" id="btn-restart" class="btn-primary">
+                        다시 입력하기
+                    </button>
+                    <button type="button" id="btn-retest" class="btn-secondary" style="height: 52px;">
+                        성향 테스트 다시 하기
+                    </button>
+                </div>
+            </div>
+
+            <!-- Footer warning info -->
+            <footer class="info-footer">
+                본 결과는 오락과 자기성찰을 위한 상징적 해석이며,<br>
+                과학적 예측이나 공식 심리검사를 대신하지 않습니다.
+            </footer>
+        </section>
+    </div>
+
+    <script>
+        // --- 1. Interpretation Content Data Tables (Offline Mode) ---
+        const dataTables = {
+            // Life Path Numbers (1~9, 11, 22, 33) - 1~2 sentences max
+            lifePath: {
+                1: "독립적이고 주도적으로 목표를 향해 나아가는 성향을 지니고 있습니다. 스스로 길을 개척하는 과정에서 큰 보람을 찾을 수 있습니다.",
+                2: "조화와 협력을 바탕으로 주변을 돕고 중재하는 능력이 돋보입니다. 타인과의 평화로운 공존 속에서 마음의 안정을 얻는 편입니다.",
+                3: "창의적인 예술성과 표현력으로 밝은 활기를 불어넣는 성향이 강합니다. 아이디어를 나누고 자유롭게 표현할 때 영감이 꽃핍니다.",
+                4: "안정성과 성실함을 최고의 가치로 삼고 체계적인 토대를 구축하는 편입니다. 꾸준함이 장기적인 결실을 보장해 줍니다.",
+                5: "자유로운 변화와 새로운 모험을 사랑하며 개방적인 태도를 지닙니다. 다양한 경험 속에서 스스로 성장해 나가는 것을 선호합니다.",
+                6: "책임감을 바탕으로 가족이나 공동체를 세심하게 보살피는 리더형입니다. 주변 사람들에게 든든한 안식처가 되어주곤 합니다.",
+                7: "근본적인 진리와 의미를 깊이 탐색하려는 성찰적 지적 욕구가 큽니다. 사색 속에서 참된 깨달음과 영감을 얻습니다.",
+                8: "목표를 뚜렷하게 설정하고 강한 실행력으로 실질적인 성과를 내는 편입니다. 현실성과 장기적 비전을 조화롭게 발휘합니다.",
+                9: "이타심과 이해심을 바탕으로 세상을 완성하고 돕는 포용적인 성향입니다. 조건 없이 포용하고 나눌 때 자아를 실현합니다.",
+                11: "남다른 직관과 통찰력을 바탕으로 주변에 영감을 불어넣는 개척자입니다. 보이지 않는 가치에 민감하게 반응하는 면이 있습니다.",
+                22: "큰 비전과 실용적인 계획을 조화시켜 건강한 환경을 건설하는 성향입니다. 현실성과 장기적 꿈을 조화롭게 이뤄나갈 수 있습니다.",
+                33: "깊은 치유력과 헌신으로 타인의 상처를 어루만지는 선한 영향력을 지닙니다. 조건 없는 돌봄으로 화합을 만들어냅니다."
+            },
+            // Personal Day Numbers (1~9, 11, 22) - Today's Core Message
+            personalDay: {
+                1: "새로운 시작의 기운이 깃든 날입니다. 평소 미루어 두었던 소소한 결정을 주도적으로 가볍게 시도해 보세요.",
+                2: "조화와 경청에 유리한 날입니다. 가까운 동료나 가족의 말에 귀를 기울이며 협력의 실마리를 찾아보십시오.",
+                3: "감정과 생각의 표현이 원활하게 풀리는 날입니다. 가슴속에 두었던 창의적인 아이디어를 대화로 꺼내보기를 권장합니다.",
+                4: "주변을 정돈하기 좋은 타이밍입니다. 계획표를 꼼꼼하게 점검하고 눈앞의 세부 행동들을 차분히 매듭지어 보세요.",
+                5: "유연성과 기동성이 돋보이는 하루입니다. 뜻밖의 사소한 상황 변화가 찾아오더라도 긍정적인 경험으로 수용해 보세요.",
+                6: "책임감과 조화의 에너지가 강하게 머무는 날입니다. 소중한 사람들과 따뜻한 마음을 챙기며 하루를 채우십시오.",
+                7: "내면으로 시선을 돌려 깊이 생각하기 좋은 흐름입니다. 잠시 머리를 식히며 성찰을 가미하면 좋은 통찰을 만날 것입니다.",
+                8: "추진력과 실질적 결과에 집중할 만한 날입니다. 흐트러진 의지를 다잡고 미완의 과제들을 묵묵히 처리해 보십시오.",
+                9: "한 주기를 정리하고 마무리 짓는 데 이로운 날입니다. 불필요한 미련을 털어내고 새로운 에너지를 맞이할 준비를 하세요.",
+                11: "직관적 통찰이 활발하게 일어날 수 있는 운입니다. 논리적 분석에만 갇히지 말고 내면의 소리에 담담히 귀를 기울여 보십시오.",
+                22: "장기적인 시각에서 목표의 밑그림을 그리는 흐름입니다. 성급한 결정보다는 한 걸음 한 걸음의 기초를 굳건히 다져보세요."
+            },
+            // Sun Signs (12 Zodiacs) - Connection & Communication Tips
+            sunSigns: {
+                "양자리": "의사를 정직하고 당당하게 밝히되, 상대방의 소통 템포에 맞춰 차분히 조율하는 기다림을 가미해 보세요.",
+                "황소자리": "변함없는 신뢰를 바탕으로 대하되, 이따금씩은 상대방의 참신한 즉흥 제안을 편안하게 수용해 보십시오.",
+                "쌍둥이자리": "유쾌하고 다양한 대화를 이끌어가되, 상대의 감정 고백에도 충분한 경청을 더해주면 소통이 깊어집니다.",
+                "게자리": "세심한 배려로 포용해주되, 자신의 피로감이나 마음속 의사 또한 솔직하게 털어놓는 연습이 필요합니다.",
+                "사자자리": "자신감 있게 대화를 리드하되, 상대가 조용히 뒤에서 지원해 준 소소한 공헌에 먼저 감사를 돌려보십시오.",
+                "처녀자리": "사려 깊고 상세한 조언을 건네되, 상대의 서투른 첫 도전을 너그럽게 응원하는 편이 유익합니다.",
+                "천칭자리": "예의와 조화를 맞추되, 갈등이 염려될 때도 자신의 중요한 의견은 명확히 전해보기를 제안합니다.",
+                "전갈자리": "진실하고 깊은 신뢰를 쌓아가되, 각자의 사생활과 영역을 배려하여 적절한 개인 공간을 열어두는 것이 현명합니다.",
+                "사수자리": "긍정적인 비전을 기쁘게 대화하되, 일상의 작은 약속도 꼼꼼히 이행하는 정성을 챙겨보세요.",
+                "염소자리": "진중하고 책임 있는 조언을 유지하되, 지나치게 엄격한 태도 대신 편안한 웃음으로 온기를 더해주십시오.",
+                "물병자리": "독창적이고 열린 관점으로 이해해주되, 이성적인 판단 이전에 상대방의 정서적 감정에 따스히 공감해 보세요.",
+                "물고기자리": "상대의 감정을 폭넓게 수용해주되, 타인의 걱정이 본인의 영역을 침범하지 않도록 건강한 감정의 경계선을 그어주세요."
+            },
+            // Tarot Soul Cards (1~22) - Advice & Cautions
+            tarot: {
+                1: { name: "1 마법사", keywords: "창조·재능·시작", advice: "지닌 재능을 창의적으로 펼쳐보되, 구체적인 실행에 필요한 작은 첫 매듭부터 지어 보십시오." },
+                2: { name: "2 여사제", keywords: "직관·지혜·신비", advice: "내면의 고요와 직관을 살피되, 외부와의 소통 통로를 닫고 고집을 부리는 것은 아닌지 돌아보길 권합니다." },
+                3: { name: "3 여제", keywords: "풍요·대지·모성", advice: "주위의 물질적·감정적 풍요를 감사히 나누되, 모든 환경을 소유하고 통제하려는 과한 욕심은 다스려 보세요." },
+                4: { name: "4 황제", keywords: "질서·통제·리더십", advice: "단단한 질서와 규율을 정비하되, 상대방의 창의적이고 자발적인 시도도 폭넓게 지지해 보십시오." },
+                5: { name: "5 교황", keywords: "전통·가르침·중재", advice: "올바른 지혜와 전통을 신뢰하되, 아집에 갇혀 주위에 가르치려 들거나 간섭하는 행동은 삼가는 편이 유익합니다." },
+                6: { name: "6 연인", keywords: "선택·조화·사랑", advice: "아름다운 마음속의 조화로운 결정을 선택하되, 감정의 끌림 이면의 객관적인 사실들을 현명하게 확인하십시오." },
+                7: { name: "7 전차", keywords: "의지·돌파·승리", advice: "목표를 향해 추진력 있게 나아가되, 서두르는 과정에서 놓치기 쉬운 주변의 세부 조건을 다시 살피길 바랍니다." },
+                8: { name: "8 힘", keywords: "용기·인내·극복", advice: "억압이 아닌 인내와 부드러운 포용으로 상황을 원만히 풀되, 속에 억눌린 피로감을 조용히 먼저 보살펴 주십시오." },
+                9: { name: "9 은둔자", keywords: "탐색·고독·내면", advice: "혼자 성찰하고 정리하는 시간을 소중히 챙기되, 그것이 외부와의 소통을 모두 차단하는 고립이 되지 않게 유의하세요." },
+                10: { name: "10 운명의 수레바퀴", keywords: "흐름·변화·기회", advice: "우연과 외부 흐름의 변화를 담담하게 관찰하되, 스스로 통제할 수 없는 일에 에너지를 소모하지 않기를 제안합니다." },
+                11: { name: "11 정의", keywords: "균형·공정·심판", advice: "시시비비를 이성적이고 공정하게 분별하되, 차가운 판단 이전에 상대방에 대한 배려를 더해 부드럽게 조율하세요." },
+                12: { name: "12 매달린 사람", keywords: "인내·시각의전환·희생", advice: "기다림의 속에서 시야의 변화를 꾀하되, 희생이라는 핑계로 단순히 눈앞의 현실을 회피하는 것은 아닌지 성찰해 보세요." },
+                13: { name: "13 죽음", keywords: "종결·변형·새시작", advice: "정리해야 할 낡은 습관을 과감히 털어내되, 마음이 준비되기 전에 성급하게 중대한 결정을 내리지 않도록 유의하세요." },
+                14: { name: "14 절제", keywords: "균형·조율·인내", advice: "다른 의견과 가치들을 조화롭게 조율하되, 우유부단함에 머무르기보다는 합리적인 절충선을 제시하는 것이 현명합니다." },
+                15: { name: "15 악마", keywords: "속박·유혹·집착", advice: "자신의 열정에 충실해지되, 나쁜 습관에 얽매이거나 종속적인 관계에 지배당하지 않도록 이성의 끈을 잡으십시오." },
+                16: { name: "16 탑", keywords: "붕괴·해방·급변", advice: "갑작스러운 계획의 균열이 찾아오더라도 이를 더 안전하고 굳건한 새 터전을 설계하는 생산적 계기로 삼아보세요." },
+                17: { name: "17 별", keywords: "희망·영감·정화", advice: "희망과 영감을 향해 시선을 돌리되, 환상적인 이상에만 매몰되지 말고 발 디디고 있는 현실의 구체성을 보강해 나가십시오." },
+                18: { name: "18 달", keywords: "불안·환상·잠재의식", advice: "모호한 걱정과 마음속 안개를 가만히 응시하되, 불필요한 공상을 걷어내고 내면의 직관적인 첫 통찰을 신뢰하십시오." },
+                19: { name: "19 태양", keywords: "활력·순수·성공", advice: "밝고 활기 있는 긍정의 에너지를 드러내되, 경솔한 판단으로 오해를 사지 않도록 매사에 신중함을 더해보세요." },
+                20: { name: "20 심판", keywords: "부활·각성·재생", advice: "지난 과거의 해묵은 오해를 풀 기회이지만, 타인을 판단하려 들거나 스스로를 가혹하게 비판하지는 마십시오." },
+                21: { name: "21 세계", keywords: "완성·통합·성취", advice: "이뤄낸 작은 성취와 평온을 감사히 만끽하되, 현실 안주보다는 새로운 단계로 나아갈 준비를 차분히 꾀해 보십시오." },
+                22: { name: "0/22 바보", keywords: "모험·자유·새출발", advice: "경쾌하게 새 발걸음을 내딛되, 무턱대고 서두르기보다 현실적 안정을 함께 점검해 보기를 제안합니다." }
+            },
+            // MBTI individual dimension action tips - E/I, S/N, T/F, J/P
+            mbtiTips: {
+                E: "주위 사람들과 다정하게 대화를 나누며 긍정적인 활력을 채워보세요.",
+                I: "혼자만의 정적인 공간에서 오늘 하루의 기운을 다정히 다져보십시오.",
+                S: "현재 마주하고 있는 구체적인 지표와 현실적인 조건을 먼저 신뢰해 보세요.",
+                N: "눈앞의 상황 너머에 숨겨진 직관의 가능성을 믿고 발상을 띄워 보십시오.",
+                T: "냉철한 논리적 인과관계와 객관적 균형감을 다잡고 상황을 판단하세요.",
+                F: "주변 이들과의 마음 깊은 공감 및 감정적 연대에 따스함을 더해 보십시오.",
+                J: "스스로 세운 계획의 우선순위에 따라 매듭을 깔끔히 짓고 정돈하세요.",
+                P: "뜻밖의 예상치 못한 변수도 유연하게 수용하며 흐름에 몸을 맡겨보십시오."
+            }
+        };
+
+        // --- 1.3 Numerological Lucky Colors mapping ---
+        const luckyColors = {
+            1: "골드 (Gold)",
+            2: "실버 (Silver)",
+            3: "옐로우 (Yellow)",
+            4: "에메랄드 그린 (Emerald Green)",
+            5: "스카이 블루 (Sky Blue)",
+            6: "로즈 핑크 (Rose Pink)",
+            7: "로열 퍼플 (Royal Purple)",
+            8: "초콜릿 브라운 (Chocolate Brown)",
+            9: "클리어 화이트 (Clear White)",
+            11: "미드나잇 인디고 (Midnight Indigo)",
+            22: "딥 버건디 (Deep Burgundy)",
+            33: "루비 RED (Ruby Red)"
+        };
+
+        // --- 2. 4-Question Test Data Table (User Explicit Specification) ---
+        const testQuestions = [
+            {
+                id: 1,
+                title: "에너지를 회복할 때 더 편한 방식은?",
+                options: [
+                    { key: "E", text: "사람들과 이야기하거나 활동한다. → E" },
+                    { key: "I", text: "혼자 조용히 생각하며 쉰다. → I" }
+                ]
+            },
+            {
+                id: 2,
+                title: "새로운 내용을 이해할 때 더 편한 방식은?",
+                options: [
+                    { key: "S", text: "실제 사례와 구체적인 순서부터 본다. → S" },
+                    { key: "N", text: "전체 의미와 새로운 가능성부터 본다. → N" }
+                ]
+            },
+            {
+                id: 3,
+                title: "중요한 결정을 할 때 더 우선하는 것은?",
+                options: [
+                    { key: "T", text: "논리와 객관적인 기준이다. → T" },
+                    { key: "F", text: "사람의 감정과 관계에 미치는 영향이다. → F" }
+                ]
+            },
+            {
+                id: 4,
+                title: "해야 할 일이 생겼을 때 더 편한 방식은?",
+                options: [
+                    { key: "J", text: "계획과 순서를 정하고 진행한다. → J" },
+                    { key: "P", text: "상황에 맞춰 유연하게 진행한다. → P" }
+                ]
+            }
+        ];
+
+        // --- 3. JavaScript State Management ---
+        const state = {
+            birthdate: '',
+            targetdate: '',
+            answers: [] // store answers at each question index (0 to 3)
+        };
+
+        let currentQuestionIndex = 0;
+
+        // --- 4. DOM Elements ---
+        const birthdateInput = document.getElementById('birthdate');
+        const targetdateInput = document.getElementById('targetdate');
+        const btnStart = document.getElementById('btn-start');
+        const errorAlert = document.getElementById('error-alert');
+        
+        const sectionInput = document.getElementById('section-input');
+        const sectionTest = document.getElementById('section-test');
+        const sectionResult = document.getElementById('section-result');
+
+        // Test section elements
+        const progressText = document.getElementById('progress-text');
+        const progressBar = document.getElementById('progress-bar');
+        const questionTitle = document.getElementById('question-title');
+        const optionsContainer = document.getElementById('options-container');
+        const btnPrev = document.getElementById('btn-prev');
+        const btnNext = document.getElementById('btn-next');
+
+        // Result section elements
+        const resPersonalDay = document.getElementById('res-personal-day');
+        const resPersonalDayDesc = document.getElementById('res-personal-day-desc');
+        const resSunSign = document.getElementById('res-sun-sign');
+        const resSunSignDesc = document.getElementById('res-sun-sign-desc');
+        const resTarotCard = document.getElementById('res-tarot-card');
+        const resTarotCardDesc = document.getElementById('res-tarot-card-desc');
+        const resMbtiCode = document.getElementById('res-mbti-code');
+        const resMbtiDesc = document.getElementById('res-mbti-desc');
+
+        // Result output blocks
+        const msgCore = document.getElementById('msg-core');
+        const msgWork = document.getElementById('msg-work');
+        const msgRelationship = document.getElementById('msg-relationship');
+        const msgCaution = document.getElementById('msg-caution');
+        const msgPath = document.getElementById('msg-path');
+        const resLuckyNumber = document.getElementById('res-lucky-number');
+        const resLuckyColor = document.getElementById('res-lucky-color');
+
+        const btnRestart = document.getElementById('btn-restart');
+        const btnRetest = document.getElementById('btn-retest');
+
+        // --- 5. Date Logic Helpers ---
+        function setDefaultTargetDate() {
+            const today = new Date();
+            const year = today.getFullYear();
+            const month = String(today.getMonth() + 1).padStart(2, '0');
+            const day = String(today.getDate()).padStart(2, '0');
+            targetdateInput.value = `${year}-${month}-${day}`;
+        }
+
+        function validateDates() {
+            const birthVal = birthdateInput.value;
+            const targetVal = targetdateInput.value;
+
+            errorAlert.textContent = ''; // clear
+
+            if (!birthVal) {
+                errorAlert.textContent = '생년월일을 입력해 주세요.';
+                return false;
+            }
+            if (!targetVal) {
+                errorAlert.textContent = '기준일을 입력해 주세요.';
+                return false;
+            }
+
+            const birthDateObj = new Date(birthVal);
+            const targetDateObj = new Date(targetVal);
+
+            if (birthDateObj > targetDateObj) {
+                errorAlert.textContent = '생년월일은 기준일보다 이후일 수 없습니다.';
+                return false;
+            }
+
+            return true;
+        }
+
+        function showSection(sectionToShow, focusTarget = null) {
+            [sectionInput, sectionTest, sectionResult].forEach(sec => {
+                sec.classList.remove('active');
+            });
+            sectionToShow.classList.add('active');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+
+            if (focusTarget) {
+                setTimeout(() => {
+                    focusTarget.focus();
+                }, 100);
+            }
+        }
+
+        // --- 6. Calculation Engine Functions ---
+        
+        /**
+         * 숫자 축약 함수
+         * @param {number} num - 축약할 숫자
+         * @param {boolean} keepMaster - 인생경로수 및 특정 조건에서 11, 22, 33 마스터넘버 유지 여부
+         * @returns {number} 축약 결과 숫자
+         */
+        function reduceNumber(num, keepMaster = true) {
+            while (num > 9) {
+                if (keepMaster && (num === 11 || num === 22 || num === 33)) {
+                    return num;
+                }
+                num = String(num).split('').reduce((sum, d) => sum + parseInt(d, 10), 0);
+            }
+            return num;
+        }
+
+        /**
+         * 문자열 내 모든 숫자의 자리수 합산 함수
+         * @param {string} str - 입력 문자열 (예: '1983-05-25')
+         * @returns {number} 모든 자릿수 합
+         */
+        function sumDigits(str) {
+            return str.replace(/[^0-9]/g, '').split('').reduce((sum, d) => sum + parseInt(d, 10), 0);
+        }
+
+        /**
+         * 인생경로수 계산 (생년월일 모든 숫자 합, 11·22·33 유지)
+         * @param {string} birthdateStr - YYYY-MM-DD
+         * @returns {number} 인생경로수
+         */
+        function getLifePathNumber(birthdateStr) {
+            const sum = sumDigits(birthdateStr);
+            return reduceNumber(sum, true);
+        }
+
+        /**
+         * 개인연도수 계산 (출생월 합 축약 + 출생일 합 축약 + 기준연도 합 축약 후 최종 한 자리 축약)
+         * @param {string} birthdateStr - YYYY-MM-DD
+         * @param {string} targetdateStr - YYYY-MM-DD
+         * @returns {number} 개인연도수
+         */
+        function getPersonalYear(birthdateStr, targetdateStr) {
+            const birthDate = new Date(birthdateStr);
+            const targetDate = new Date(targetdateStr);
+            
+            const birthMonth = birthDate.getMonth() + 1;
+            const birthDay = birthDate.getDate();
+            const targetYear = targetDate.getFullYear();
+            
+            const mSum = reduceNumber(sumDigits(String(birthMonth)), false);
+            const dSum = reduceNumber(sumDigits(String(birthDay)), false);
+            const ySum = reduceNumber(sumDigits(String(targetYear)), false);
+            
+            return reduceNumber(mSum + dSum + ySum, false);
+        }
+
+        /**
+         * 개인월수 계산 (개인연도수 + 기준월 합산 후 축약, 11 유지)
+         * @param {number} personalYear - 개인연도수
+         * @param {string} targetdateStr - YYYY-MM-DD
+         * @returns {number} 개인월수
+         */
+        function getPersonalMonth(personalYear, targetdateStr) {
+            const targetDate = new Date(targetdateStr);
+            const targetMonth = targetDate.getMonth() + 1;
+            
+            const sum = personalYear + targetMonth;
+            return reduceNumber(sum, true);
+        }
+
+        /**
+         * 개인일수 계산 (개인월수 + 기준일의 숫자합 합산 후 축약, 11·22 유지)
+         * @param {number} personalMonth - 개인월수
+         * @param {string} targetdateStr - YYYY-MM-DD
+         * @returns {number} 개인일수
+         */
+        function getPersonalDay(personalMonth, targetdateStr) {
+            const targetDate = new Date(targetdateStr);
+            const targetDay = targetDate.getDate();
+            
+            // 기준일의 숫자 합 계산 (11, 22는 마스터넘버로 유지)
+            const targetDaySum = reduceNumber(sumDigits(String(targetDay)), true);
+            
+            const sum = personalMonth + targetDaySum;
+            return reduceNumber(sum, true);
+        }
+
+        /**
+         * 타로 소울 카드 계산 기능 (독립 함수 - 신규 규칙 적용)
+         * @param {string} birthdateStr - YYYY-MM-DD (예: '1983-05-25')
+         * @returns {object} { number, name, keywords, advice }
+         */
+        function calculateTarotSoulCard(birthdateStr) {
+            let sum = sumDigits(birthdateStr);
+            // 22보다 크면 22 이하가 될 때까지 자릿수를 재귀 합산
+            while (sum > 22) {
+                sum = String(sum).split('').reduce((s, d) => s + parseInt(d, 10), 0);
+            }
+            // 결과가 0이면 22로 처리
+            if (sum === 0) {
+                sum = 22;
+            }
+            const cardInfo = dataTables.tarot[sum];
+            return {
+                number: sum,
+                name: cardInfo.name,
+                keywords: cardInfo.keywords,
+                advice: cardInfo.advice
+            };
+        }
+
+        /**
+         * 태양별자리 판정 함수
+         * @param {string} birthdateStr - YYYY-MM-DD
+         * @returns {object} { name, symbol, keywords }
+         */
+        function getSunSign(birthdateStr) {
+            const date = new Date(birthdateStr);
+            const month = date.getMonth() + 1;
+            const day = date.getDate();
+            
+            let sign = "";
+            let symbol = "";
+            let keywords = "";
+            
+            if ((month === 12 && day >= 22) || (month === 1 && day <= 19)) {
+                sign = "염소자리"; symbol = "♑"; keywords = "책임감·인내·질서";
+            } else if ((month === 1 && day >= 20) || (month === 2 && day <= 18)) {
+                sign = "물병자리"; symbol = "♒"; keywords = "독창성·자유·인도주의";
+            } else if ((month === 2 && day >= 19) || (month === 3 && day <= 20)) {
+                sign = "물고기자리"; symbol = "♓"; keywords = "공감·예술성·직관";
+            } else if ((month === 3 && day >= 21) || (month === 4 && day <= 19)) {
+                sign = "양자리"; symbol = "♈"; keywords = "용기·열정·주도성";
+            } else if ((month === 4 && day >= 20) || (month === 5 && day <= 20)) {
+                sign = "황소자리"; symbol = "♉"; keywords = "안정·신뢰·성실";
+            } else if ((month === 5 && day >= 21) || (month === 6 && day <= 21)) {
+                sign = "쌍둥이자리"; symbol = "♊"; keywords = "소통·호기심·연결";
+            } else if ((month === 6 && day >= 22) || (month === 7 && day <= 22)) {
+                sign = "게자리"; symbol = "♋"; keywords = "배려·가족애·감수성";
+            } else if ((month === 7 && day >= 23) || (month === 8 && day <= 22)) {
+                sign = "사자자리"; symbol = "♌"; keywords = "자신감·리더십·표현";
+            } else if ((month === 8 && day >= 23) || (month === 9 && day <= 22)) {
+                sign = "처녀자리"; symbol = "♍"; keywords = "정밀·분석·완벽";
+            } else if ((month === 9 && day >= 23) || (month === 10 && day <= 22)) {
+                sign = "천칭자리"; symbol = "♎"; keywords = "조화·관계·균형";
+            } else if ((month === 10 && day >= 23) || (month === 11 && day <= 22)) {
+                sign = "전갈자리"; symbol = "♏"; keywords = "통찰·비밀·강인";
+            } else if ((month === 11 && day >= 23) || (month === 12 && day <= 21)) {
+                sign = "사수자리"; symbol = "♐"; keywords = "모험·자유·낙천";
+            }
+            
+            return { name: sign, symbol: symbol, keywords: keywords };
+        }
+
+        // --- 7. Test Execution & Option Rendering ---
+        function renderQuestion() {
+            const q = testQuestions[currentQuestionIndex];
+            
+            // Render progress info
+            progressText.textContent = `${currentQuestionIndex + 1} / 4`;
+            progressBar.style.width = `${((currentQuestionIndex + 1) / 4) * 100}%`;
+            
+            // Set question title
+            questionTitle.textContent = q.title;
+            
+            // Render option cards
+            optionsContainer.innerHTML = '';
+            
+            q.options.forEach((opt, idx) => {
+                const optCard = document.createElement('div');
+                optCard.className = 'option-card';
+                optCard.setAttribute('tabindex', '0');
+                optCard.setAttribute('role', 'button'); // Web A11y role="button"
+                
+                const isSelected = state.answers[currentQuestionIndex] === opt.key;
+                if (isSelected) {
+                    optCard.classList.add('selected');
+                    optCard.setAttribute('aria-pressed', 'true');
+                } else {
+                    optCard.setAttribute('aria-pressed', 'false');
+                }
+                
+                // Add tick symbol ✔ for non-color status differentiation
+                optCard.innerHTML = `
+                    <span class="option-prefix">${idx === 0 ? 'A' : 'B'}${isSelected ? ' ✔' : ''}</span>
+                    <span class="option-text">${opt.text}</span>
+                `;
+                
+                // Click selection
+                optCard.addEventListener('click', () => {
+                    selectOption(opt.key);
+                });
+                
+                // Keyboard selection
+                optCard.addEventListener('keydown', (e) => {
+                    if (e.key === ' ' || e.key === 'Enter') {
+                        e.preventDefault();
+                        selectOption(opt.key);
+                    }
+                });
+                
+                optionsContainer.appendChild(optCard);
+            });
+
+            // Adjust navigation buttons state
+            btnPrev.disabled = currentQuestionIndex === 0;
+            
+            const answered = state.answers[currentQuestionIndex] !== undefined;
+            btnNext.disabled = !answered;
+
+            if (currentQuestionIndex === 3) {
+                btnNext.textContent = '결과 보기';
+            } else {
+                btnNext.textContent = '다음';
+            }
+        }
+
+        function selectOption(key) {
+            state.answers[currentQuestionIndex] = key;
+            renderQuestion(); // Re-render to show selection highlight and enable next button
+        }
+
+        // --- 8. Result Calculation and View Rendering ---
+        function calculateAndRenderResults() {
+            try {
+                // Fetch calculations
+                const lpNum = getLifePathNumber(state.birthdate);
+                const pyNum = getPersonalYear(state.birthdate, state.targetdate);
+                const pmNum = getPersonalMonth(pyNum, state.targetdate);
+                const pdNum = getPersonalDay(pmNum, state.targetdate);
+                const sunSignObj = getSunSign(state.birthdate);
+                const tarotCardObj = calculateTarotSoulCard(state.birthdate);
+                const mbtiCode = state.answers.join('');
+
+                // 1. 숫자 에너지 (개인일수)
+                const pdStr = (pdNum === 11 || pdNum === 22) ? `${pdNum}/${reduceNumber(pdNum, false)}` : `${pdNum}`;
+                resPersonalDay.textContent = pdStr;
+                resPersonalDayDesc.textContent = `오늘의 숫자 기운`;
+
+                // 2. 태양별자리
+                resSunSign.textContent = `${sunSignObj.symbol} ${sunSignObj.name}`;
+                resSunSignDesc.textContent = sunSignObj.keywords;
+
+                // 3. 타로 소울 카드 (독립 함수 적용)
+                resTarotCard.textContent = tarotCardObj.name;
+                resTarotCardDesc.textContent = tarotCardObj.keywords; // 핵심 키워드 3개 출력
+
+                // 4. 성향 코드
+                resMbtiCode.textContent = mbtiCode;
+                resMbtiDesc.textContent = `이번 4문항 응답에서 나타난 성향 코드입니다.`;
+
+                // --- 통합 해석 순서 매핑 (1~2문장의 간결한 조언 조합) ---
+                // 개인일수: 오늘의 핵심 행동 방향
+                msgCore.textContent = dataTables.personalDay[pdNum] || "오늘의 행동 방향을 가볍게 시도해 보세요.";
+                
+                // E/I, S/N, T/F, J/P 각 성향 차원에 대한 팁 조합 (일·학업 조언)
+                const mbtiTipsStr = state.answers.map(key => dataTables.mbtiTips[key]).join(' ');
+                msgWork.textContent = mbtiTipsStr;
+
+                // 태양별자리: 관계와 소통 방식
+                msgRelationship.textContent = dataTables.sunSigns[sunSignObj.name] || "소통 방식을 원만하게 조율해 보시길 바랍니다.";
+
+                // 타로 소울 카드: 상징적 조언 (오늘의 주의점)
+                msgCaution.textContent = tarotCardObj.advice;
+                
+                // 인생경로수: 장기 성향 한 줄 (인생 여정 한 줄 평)
+                const lpStr = (lpNum === 11 || lpNum === 22 || lpNum === 33) ? `${lpNum}/${reduceNumber(lpNum, false)}` : `${lpNum}`;
+                msgPath.innerHTML = `<strong>인생경로수 ${lpStr}</strong>: ${dataTables.lifePath[lpNum]}`;
+
+                // 행운의 숫자 & 행운의 색 매핑
+                const luckyNum = reduceNumber(pdNum, false); // 행운의 숫자 (개인일수의 단자리 값)
+                const luckyColor = luckyColors[pdNum] || "골드 (Gold)";
+                resLuckyNumber.textContent = luckyNum;
+                resLuckyColor.textContent = luckyColor;
+
+                showSection(sectionResult, document.getElementById('res-title'));
+
+            } catch (err) {
+                console.error("Calculation Error:", err);
+                alert("계산 중 오류가 발생했습니다. 입력창으로 돌아갑니다.");
+                showSection(sectionInput, document.getElementById('app-title'));
+            }
+        }
+
+        // --- 9. Event Listeners Setup ---
+        window.addEventListener('DOMContentLoaded', () => {
+            setDefaultTargetDate();
+        });
+
+        btnStart.addEventListener('click', () => {
+            if (validateDates()) {
+                state.birthdate = birthdateInput.value;
+                state.targetdate = targetdateInput.value;
+                
+                // Initialize testing variables
+                currentQuestionIndex = 0;
+                
+                showSection(sectionTest, questionTitle);
+                renderQuestion();
+            }
+        });
+
+        btnPrev.addEventListener('click', () => {
+            if (currentQuestionIndex > 0) {
+                currentQuestionIndex--;
+                renderQuestion();
+            }
+        });
+
+        btnNext.addEventListener('click', () => {
+            if (currentQuestionIndex < 3) {
+                currentQuestionIndex++;
+                renderQuestion();
+            } else {
+                calculateAndRenderResults();
+            }
+        });
+
+        // 1. 다시 입력하기 버튼 핸들러 (입력값과 답변 초기화 후 입력 화면 이동 및 포커스 이동)
+        btnRestart.addEventListener('click', () => {
+            state.birthdate = '';
+            state.targetdate = '';
+            state.answers = [];
+            currentQuestionIndex = 0;
+
+            birthdateInput.value = '';
+            setDefaultTargetDate();
+            errorAlert.textContent = '';
+
+            showSection(sectionInput, document.getElementById('app-title'));
+        });
+
+        // 2. 성향 테스트 다시 하기 버튼 핸들러 (날짜 입력 유지, 성향 답변 초기화 후 테스트 화면 이동 및 포커스 이동)
+        btnRetest.addEventListener('click', () => {
+            state.answers = [];
+            currentQuestionIndex = 0;
+            
+            showSection(sectionTest, questionTitle);
+            renderQuestion();
+        });
+
+        // Date Change Events
+        birthdateInput.addEventListener('change', validateDates);
+        targetdateInput.addEventListener('change', validateDates);
+    </script>
+</body>
+</html>
